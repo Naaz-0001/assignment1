@@ -119,9 +119,20 @@ List<int> _stats = List.filled(10, 0);
                     borderRadius: BorderRadius.circular(0),
                   ),
                 ),
-                onPressed: () => Navigator.of(context)
-                    .push(MaterialPageRoute(builder: (context) => SecondScreen(stats: _stats))),
-                child: const Text('View Statistics')
+                child: const Text('View Statistics'),
+              onPressed: () async {
+                // We 'await' the result from the Second Screen
+                final didReset = await Navigator.of(context).push(
+                  MaterialPageRoute(builder: (context) => SecondScreen(stats: _stats)),
+                );
+
+                // If the user clicked reset, clear the counter on the Home Screen
+                if (didReset == true) {
+                  setState(() {
+                    _counter = 0;
+                  });
+                }
+              },
             ),
           ],
         ),
@@ -142,6 +153,7 @@ class SecondScreen extends StatefulWidget {
 }
 
 class _SecondScreenState extends State<SecondScreen> {
+bool _wasReset = false;
 
   @override
   void dispose() {
@@ -159,7 +171,7 @@ class _SecondScreenState extends State<SecondScreen> {
         foregroundColor: Colors.white,
         leading: IconButton(
           icon: Icon(Icons.arrow_back_sharp, color: Colors.white), // Custom icon
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => Navigator.pop(context, true),
         ),
 
         title: const Text('Statistics', style: TextStyle(color: Colors.white)),
@@ -218,6 +230,7 @@ class _SecondScreenState extends State<SecondScreen> {
                 onPressed :() {
                   setState(() {
                     widget.stats.fillRange(0, widget.stats.length, 0);
+                    _wasReset = true;
                   });
                 },
                 child: const Text('Reset')
@@ -230,9 +243,7 @@ class _SecondScreenState extends State<SecondScreen> {
                     borderRadius: BorderRadius.circular(0),
                   ),
                 ),
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
+                onPressed: () => Navigator.pop(context, true),
                 child: const Text('Back to Home')
             ),
           ],
