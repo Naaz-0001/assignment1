@@ -215,7 +215,11 @@ class _SecondScreenState extends State<SecondScreen> {
                     borderRadius: BorderRadius.circular(0),
                   ),
                 ),
-                onPressed :() {},
+                onPressed :() {
+                  setState(() {
+                    widget.stats.fillRange(0, widget.stats.length, 0);
+                  });
+                },
                 child: const Text('Reset')
             ),
             ElevatedButton(
