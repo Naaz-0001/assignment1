@@ -44,10 +44,10 @@ class _MyHomePageState extends State<MyHomePage> {
   Widget build(BuildContext context) {
 
     return Scaffold(
-      backgroundColor: Colors.blueAccent.shade200,
+      backgroundColor: Colors.blueAccent[200],
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: Colors.blueAccent.shade700,
+        backgroundColor: Colors.blueAccent[700],
         foregroundColor: Colors.white,
         leading: IconButton(
             onPressed: () {},
@@ -84,7 +84,8 @@ class _MyHomePageState extends State<MyHomePage> {
                     borderRadius: BorderRadius.circular(0),
                   ),
                 ),
-                onPressed: () {},
+                onPressed: () => Navigator.of(context)
+                    .push(MaterialPageRoute(builder: (context) => const SecondScreen())),
                 child: const Text('Generate')
             ),
             ElevatedButton(
@@ -95,7 +96,8 @@ class _MyHomePageState extends State<MyHomePage> {
                     borderRadius: BorderRadius.circular(0),
                   ),
                 ),
-                onPressed: () {},
+                onPressed: () => Navigator.of(context)
+                    .push(MaterialPageRoute(builder: (context) => const SecondScreen())),
                 child: const Text('View Statistics')
             ),
           ],
@@ -106,3 +108,44 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   }
+
+
+class SecondScreen extends StatefulWidget {
+  const SecondScreen({Key? key}) : super(key: key);
+
+  @override
+  State<SecondScreen> createState() => _SecondScreenState();
+}
+
+class _SecondScreenState extends State<SecondScreen> {
+
+  @override
+  void dispose() {
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.blueAccent[700],
+        foregroundColor: Colors.white,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back_sharp, color: Colors.white), // Custom icon
+          onPressed: () => Navigator.pop(context),
+        ),
+
+        title: const Text('Statistics', style: TextStyle(color: Colors.white)),
+
+      ),
+      body: Center(
+        child: ElevatedButton(
+          onPressed: () {
+            Navigator.pop(context); // same as Navigator.of(context).pop()
+          },
+          child: const Text('View Statistics'),
+        ),
+      ),
+    );
+  }
+}
