@@ -165,7 +165,13 @@ class _SecondScreenState extends State<SecondScreen> {
         title: const Text('Statistics', style: TextStyle(color: Colors.white)),
 
       ),
-      body: ListView.builder(
+      body: Column (
+        children: [
+          Expanded(
+            child:Center(
+          child: ListView.builder(
+            shrinkWrap: true,
+        scrollDirection: Axis.vertical,
         padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
         itemCount:9,
         itemBuilder: (context, index) {
@@ -190,6 +196,10 @@ class _SecondScreenState extends State<SecondScreen> {
         },
 
 
+      ),
+            ),
+          ),
+    ],
       ),
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.all(16.0),
