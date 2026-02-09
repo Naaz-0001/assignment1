@@ -42,7 +42,7 @@ List<int> _stats = List.filled(10, 0);
     super.initState();
 
     _controller = AnimationController(
-      duration: const Duration(milliseconds: 500),
+      duration: const Duration(milliseconds: 1000),
       vsync: this,
     );
 
@@ -54,6 +54,7 @@ List<int> _stats = List.filled(10, 0);
     super.dispose();
   }
   void _generateRandomNumber() {
+    if (_controller.isAnimating){return;}
     setState(() {
       _counter = Random().nextInt(9) + 1;
       _stats[_counter]++;
