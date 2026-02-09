@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:math';
 
 void main() {
   runApp(const MyApp());
@@ -31,14 +32,26 @@ class MyHomePage extends StatefulWidget {
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
+class _MyHomePageState extends State<MyHomePage> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
 
-  void _incrementCounter() {
-    setState(() {
-      _counter++;
-    });
+  @override
+  void initState() {
+    super.initState();
+
+    _controller = AnimationController(
+      duration: const Duration(seconds: 2),
+      vsync: this,
+    );
+
   }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -57,17 +70,41 @@ class _MyHomePageState extends State<MyHomePage> {
       body: Center(
 
         child: Column(
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme
-                  .of(context)
-                  .textTheme
-                  .headlineMedium,
-            ),
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget> [
+        RotationTransition(
+        turns: Tween(begin: 0.0, end: 1.0).animate(_controller)
+        // this is for BONUS
+          ..addStatusListener((status) {
+            if (status == AnimationStatus.completed) {
+              _controller.reset();
+            }
+          }),
+        child: Icon(Icons.stars, size: 100.0),
+      ),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          ElevatedButton(
+            child: Text("Start"),
+            onPressed: () => _controller.forward(),
+          ),
+          SizedBox(width: 30, height:150),
+          ElevatedButton(
+            child: Text("Stop"),
+            onPressed: () => _controller.reset(),
+          ),
+            // const Text('You have pushed the button this many times:'),
+            // Text(
+            //   '$_counter',
+            //   style: Theme
+            //       .of(context)
+            //       .textTheme
+            //       .headlineMedium,
+            // ),
           ],
+      ),
+      ],
         ),
       ),
       bottomNavigationBar: Padding(
@@ -106,8 +143,7 @@ class _MyHomePageState extends State<MyHomePage> {
     );
 
   }
-
-  }
+}
 
 
 class SecondScreen extends StatefulWidget {
