@@ -126,7 +126,10 @@ class _SecondScreenState extends State<SecondScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Scaffold
+      (
+      backgroundColor: Colors.blueAccent[200],
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.blueAccent[700],
         foregroundColor: Colors.white,
@@ -144,6 +147,40 @@ class _SecondScreenState extends State<SecondScreen> {
             Navigator.pop(context); // same as Navigator.of(context).pop()
           },
           child: const Text('View Statistics'),
+        ),
+      ),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blueAccent.shade700,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(0),
+                  ),
+                ),
+                onPressed: () => Navigator.of(context)
+                    .push(MaterialPageRoute(builder: (context) => const SecondScreen())),
+                child: const Text('Reset')
+            ),
+            ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blueAccent.shade700,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(0),
+                  ),
+                ),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                child: const Text('Back to Home')
+            ),
+          ],
         ),
       ),
     );
