@@ -33,6 +33,7 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> with SingleTickerProviderStateMixin {
+int _counter =0;
   late AnimationController _controller;
 
   @override
@@ -40,7 +41,7 @@ class _MyHomePageState extends State<MyHomePage> with SingleTickerProviderStateM
     super.initState();
 
     _controller = AnimationController(
-      duration: const Duration(seconds: 2),
+      duration: const Duration(milliseconds: 500),
       vsync: this,
     );
 
@@ -51,7 +52,15 @@ class _MyHomePageState extends State<MyHomePage> with SingleTickerProviderStateM
     _controller.dispose();
     super.dispose();
   }
+  void _generateRandomNumber() {
+    setState(() {
+      // Generate a number between 1 and 100
+      _counter = Random().nextInt(9) + 1;
+    });
 
+    // Start the rotation animation
+    _controller.forward(from: 0.0);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,36 +82,19 @@ class _MyHomePageState extends State<MyHomePage> with SingleTickerProviderStateM
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget> [
         RotationTransition(
-        turns: Tween(begin: 0.0, end: 1.0).animate(_controller)
+        turns: _controller,
         // this is for BONUS
-          ..addStatusListener((status) {
-            if (status == AnimationStatus.completed) {
-              _controller.reset();
-            }
-          }),
-        child: Icon(Icons.stars, size: 100.0),
-      ),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: <Widget>[
-          ElevatedButton(
-            child: Text("Start"),
-            onPressed: () => _controller.forward(),
-          ),
-          SizedBox(width: 30, height:150),
-          ElevatedButton(
-            child: Text("Stop"),
-            onPressed: () => _controller.reset(),
-          ),
-            // const Text('You have pushed the button this many times:'),
-            // Text(
-            //   '$_counter',
-            //   style: Theme
-            //       .of(context)
-            //       .textTheme
-            //       .headlineMedium,
-            // ),
-          ],
+        //   ..addStatusListener((status) {
+        //     if (status == AnimationStatus.completed) {
+        //       _controller.reset();
+        //     }
+        //   }),
+        child: Text(
+            _counter==0 ? "" : '$_counter',
+              style: const TextStyle(fontSize: 80,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white),
+        ),
       ),
       ],
         ),
@@ -121,8 +113,7 @@ class _MyHomePageState extends State<MyHomePage> with SingleTickerProviderStateM
                     borderRadius: BorderRadius.circular(0),
                   ),
                 ),
-                onPressed: () => Navigator.of(context)
-                    .push(MaterialPageRoute(builder: (context) => const SecondScreen())),
+                onPressed: _generateRandomNumber,
                 child: const Text('Generate')
             ),
             ElevatedButton(
