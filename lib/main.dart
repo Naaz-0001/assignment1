@@ -34,6 +34,7 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> with SingleTickerProviderStateMixin {
 int _counter =0;
+List<int> _stats = List.filled(10, 0);
   late AnimationController _controller;
 
   @override
@@ -54,8 +55,8 @@ int _counter =0;
   }
   void _generateRandomNumber() {
     setState(() {
-      // Generate a number between 1 and 100
       _counter = Random().nextInt(9) + 1;
+      _stats[_counter]++;
     });
 
     // Start the rotation animation
@@ -83,12 +84,6 @@ int _counter =0;
           children: <Widget> [
         RotationTransition(
         turns: _controller,
-        // this is for BONUS
-        //   ..addStatusListener((status) {
-        //     if (status == AnimationStatus.completed) {
-        //       _controller.reset();
-        //     }
-        //   }),
         child: Text(
             _counter==0 ? "" : '$_counter',
               style: const TextStyle(fontSize: 80,
@@ -125,7 +120,7 @@ int _counter =0;
                   ),
                 ),
                 onPressed: () => Navigator.of(context)
-                    .push(MaterialPageRoute(builder: (context) => const SecondScreen())),
+                    .push(MaterialPageRoute(builder: (context) => SecondScreen(stats: _stats))),
                 child: const Text('View Statistics')
             ),
           ],
@@ -138,7 +133,9 @@ int _counter =0;
 
 
 class SecondScreen extends StatefulWidget {
-  const SecondScreen({Key? key}) : super(key: key);
+  final List<int> stats;
+
+  const SecondScreen({Key? key, required this.stats}) : super(key: key);
 
   @override
   State<SecondScreen> createState() => _SecondScreenState();
@@ -156,7 +153,7 @@ class _SecondScreenState extends State<SecondScreen> {
     return Scaffold
       (
       backgroundColor: Colors.blueAccent[200],
-      extendBodyBehindAppBar: true,
+      extendBodyBehindAppBar: false,
       appBar: AppBar(
         backgroundColor: Colors.blueAccent[700],
         foregroundColor: Colors.white,
@@ -168,13 +165,31 @@ class _SecondScreenState extends State<SecondScreen> {
         title: const Text('Statistics', style: TextStyle(color: Colors.white)),
 
       ),
-      body: Center(
-        child: ElevatedButton(
-          onPressed: () {
-            Navigator.pop(context); // same as Navigator.of(context).pop()
-          },
-          child: const Text('View Statistics'),
-        ),
+      body: ListView.builder(
+        padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
+        itemCount:9,
+        itemBuilder: (context, index) {
+          int number = index + 1;
+          int count = widget.stats[number];
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Number $number',
+                  style: const TextStyle(color: Colors.white, fontSize: 18),
+                ),
+                Text(
+                  '$count times',
+                  style: const TextStyle(color: Colors.white, fontSize: 18),
+                ),
+              ],
+            ),
+          );
+        },
+
+
       ),
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -190,8 +205,7 @@ class _SecondScreenState extends State<SecondScreen> {
                     borderRadius: BorderRadius.circular(0),
                   ),
                 ),
-                onPressed: () => Navigator.of(context)
-                    .push(MaterialPageRoute(builder: (context) => const SecondScreen())),
+                onPressed :() {},
                 child: const Text('Reset')
             ),
             ElevatedButton(
