@@ -5,23 +5,23 @@ import 'dart:async';
 
 // constants for the app
 const Color kAppBarColor = Color(0xFF147CD3);
-const Color kBodyColor = Color(0xFF2196F3);
-const Color kButtonColor = Color(0xFF147CD3);
-const Color kTextColor = Colors.white;
+  const Color kBodyColor = Color(0xFF2196F3);
+    const Color kButtonColor = Color(0xFF147CD3);
+  const Color kTextColor = Colors.white;
 
 const TextStyle kMainNumberStyle = TextStyle(
   fontSize: 100,
-  color: kTextColor,
+    color: kTextColor,
 );
 
 const TextStyle kStatStyle = TextStyle(
-  fontSize: 20,
-  color: kTextColor,
-);
+    fontSize: 20,
+    color: kTextColor,
+  );
 
-const TextStyle kAppBarTextStyle = TextStyle(
-  color: kTextColor,
-  fontSize: 18,
+  const TextStyle kAppBarTextStyle = TextStyle(
+    color: kTextColor,
+    fontSize: 18,
 );
 
 void main() {
@@ -79,9 +79,10 @@ class MyHomePage extends StatefulWidget {
 class _MyHomePageState extends State<MyHomePage> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   int _counter =0;
+  //Map help (chatgpt)
   Map<int, int> _statsMap = {1:0, 2:0, 3:0, 4:0, 5:0, 6:0, 7:0, 8:0, 9:0};
 
-
+// animation help from slate - exercises-flutter4
   @override
   void initState() {
     super.initState();
@@ -180,7 +181,7 @@ class _MyHomePageState extends State<MyHomePage> with SingleTickerProviderStateM
   }
 }
 
-
+// multiple screen help from slate - exercises-flutter3
 class SecondScreen extends StatefulWidget {
   final Map<int, int> stats;
 
@@ -202,13 +203,10 @@ bool _wasReset = false;
   Widget build(BuildContext context) {
     return Scaffold
       (
-      //backgroundColor: Colors.blueAccent[200],
       extendBodyBehindAppBar: false,
       appBar: AppBar(
-        // backgroundColor: Colors.blueAccent[700],
-        // foregroundColor: Colors.white,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_sharp, color: Colors.white), // Custom icon
+          icon: Icon(Icons.arrow_back_sharp, color: Colors.white),
           onPressed: () => Navigator.pop(context, _wasReset),
         ),
 
@@ -219,6 +217,8 @@ bool _wasReset = false;
         children: [
           Expanded(
             child:Center(
+              //Help from flutter web resource(https://api.flutter.dev/flutter/
+              // widgets/ListView/ListView.builder.html)
           child: ListView.builder(
             shrinkWrap: true,
         scrollDirection: Axis.vertical,
