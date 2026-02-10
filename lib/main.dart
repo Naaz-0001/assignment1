@@ -1,5 +1,28 @@
 import 'package:flutter/material.dart';
 import 'dart:math';
+import 'dart:async';
+
+
+// constants for the app
+const Color kAppBarColor = Color(0xFF147CD3);
+const Color kBodyColor = Color(0xFF2196F3);
+const Color kButtonColor = Color(0xFF147CD3);
+const Color kTextColor = Colors.white;
+
+const TextStyle kMainNumberStyle = TextStyle(
+  fontSize: 100,
+  color: kTextColor,
+);
+
+const TextStyle kStatStyle = TextStyle(
+  fontSize: 20,
+  color: kTextColor,
+);
+
+const TextStyle kAppBarTextStyle = TextStyle(
+  color: kTextColor,
+  fontSize: 18,
+);
 
 void main() {
   runApp(const MyApp());
@@ -8,14 +31,35 @@ void main() {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Random Number Generator',
       theme: ThemeData(
-        colorScheme: .fromSeed(seedColor: Colors.blueAccent.shade700),
+        scaffoldBackgroundColor: kBodyColor,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: kAppBarColor,
+          centerTitle: true,
+          titleTextStyle: kAppBarTextStyle,
+          foregroundColor: kTextColor,
+          elevation: 0,
+        ),
+
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: kButtonColor,
+            foregroundColor: kTextColor,
+            textStyle: const TextStyle(fontSize: 16),
+            padding: const EdgeInsets.symmetric(vertical: 15),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(0),
+            ),
+          ),
+
+        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: kAppBarColor),
       ),
 
       home: const MyHomePage(title: 'Random Number Generator'),
@@ -33,9 +77,10 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> with SingleTickerProviderStateMixin {
-int _counter =0;
-List<int> _stats = List.filled(10, 0);
   late AnimationController _controller;
+  int _counter =0;
+  Map<int, int> _statsMap = {1:0, 2:0, 3:0, 4:0, 5:0, 6:0, 7:0, 8:0, 9:0};
+
 
   @override
   void initState() {
@@ -53,14 +98,23 @@ List<int> _stats = List.filled(10, 0);
     _controller.dispose();
     super.dispose();
   }
+
   void _generateRandomNumber() {
     if (_controller.isAnimating){return;}
-    setState(() {
-      _counter = Random().nextInt(9) + 1;
-      _stats[_counter]++;
+    Timer.periodic(const Duration(milliseconds: 50), (timer) {
+      setState(() {
+        _counter = Random().nextInt(9) + 1;
+      });
+
+      if (!_controller.isAnimating) {
+        timer.cancel();
+        setState(() {
+
+          _statsMap[_counter] = (_statsMap[_counter] ?? 0) + 1;
+        });
+      }
     });
 
-    // Start the rotation animation
     _controller.forward(from: 0.0);
   }
 
@@ -71,8 +125,6 @@ List<int> _stats = List.filled(10, 0);
       backgroundColor: Colors.blueAccent[200],
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: Colors.blueAccent[700],
-        foregroundColor: Colors.white,
         leading: IconButton(
             onPressed: () {},
             icon: Icon(Icons.home_outlined)),
@@ -87,9 +139,7 @@ List<int> _stats = List.filled(10, 0);
         turns: _controller,
         child: Text(
             _counter==0 ? "" : '$_counter',
-              style: const TextStyle(fontSize: 80,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white),
+              style: kMainNumberStyle,
         ),
       ),
       ],
@@ -102,29 +152,16 @@ List<int> _stats = List.filled(10, 0);
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blueAccent.shade700,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(0),
-                  ),
-                ),
                 onPressed: _generateRandomNumber,
                 child: const Text('Generate')
             ),
+            const SizedBox(height: 12),
             ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blueAccent.shade700,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(0),
-                  ),
-                ),
                 child: const Text('View Statistics'),
               onPressed: () async {
                 // We 'await' the result from the Second Screen
                 final didReset = await Navigator.of(context).push(
-                  MaterialPageRoute(builder: (context) => SecondScreen(stats: _stats)),
+                  MaterialPageRoute(builder: (context) => SecondScreen(stats: _statsMap)),
                 );
 
                 // If the user clicked reset, clear the counter on the Home Screen
@@ -145,7 +182,7 @@ List<int> _stats = List.filled(10, 0);
 
 
 class SecondScreen extends StatefulWidget {
-  final List<int> stats;
+  final Map<int, int> stats;
 
   const SecondScreen({Key? key, required this.stats}) : super(key: key);
 
@@ -165,14 +202,14 @@ bool _wasReset = false;
   Widget build(BuildContext context) {
     return Scaffold
       (
-      backgroundColor: Colors.blueAccent[200],
+      //backgroundColor: Colors.blueAccent[200],
       extendBodyBehindAppBar: false,
       appBar: AppBar(
-        backgroundColor: Colors.blueAccent[700],
-        foregroundColor: Colors.white,
+        // backgroundColor: Colors.blueAccent[700],
+        // foregroundColor: Colors.white,
         leading: IconButton(
           icon: Icon(Icons.arrow_back_sharp, color: Colors.white), // Custom icon
-          onPressed: () => Navigator.pop(context, true),
+          onPressed: () => Navigator.pop(context, _wasReset),
         ),
 
         title: const Text('Statistics', style: TextStyle(color: Colors.white)),
@@ -185,23 +222,23 @@ bool _wasReset = false;
           child: ListView.builder(
             shrinkWrap: true,
         scrollDirection: Axis.vertical,
-        padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
+        padding: const EdgeInsets.symmetric(horizontal: 20.0),
         itemCount:9,
         itemBuilder: (context, index) {
           int number = index + 1;
-          int count = widget.stats[number];
+          int count = widget.stats[number] ??0;
           return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8.0),
+            padding: const EdgeInsets.symmetric(vertical: 12.0),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
                   'Number $number',
-                  style: const TextStyle(color: Colors.white, fontSize: 18),
+                  style: kStatStyle,
                 ),
                 Text(
                   '$count times',
-                  style: const TextStyle(color: Colors.white, fontSize: 18),
+                  style: kStatStyle,
                 ),
               ],
             ),
@@ -221,30 +258,17 @@ bool _wasReset = false;
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blueAccent.shade700,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(0),
-                  ),
-                ),
                 onPressed :() {
                   setState(() {
-                    widget.stats.fillRange(0, widget.stats.length, 0);
+                    widget.stats.updateAll((key, value) => 0);
                     _wasReset = true;
                   });
                 },
                 child: const Text('Reset')
             ),
+            const SizedBox(height: 12),
             ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blueAccent.shade700,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(0),
-                  ),
-                ),
-                onPressed: () => Navigator.pop(context, true),
+                onPressed: () => Navigator.pop(context, _wasReset),
                 child: const Text('Back to Home')
             ),
           ],
